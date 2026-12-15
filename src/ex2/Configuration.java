@@ -1,52 +1,60 @@
 package ex2;
 
-import java.util.*;
+import java.util.Properties;
 
 public class Configuration {
-	public int interval;
+    private int interval;
+    private int duration;
+    private int departure;
 
-	public int duration;
+    public int getInterval() {
+        return interval;
+    }
 
-	public int departure;
+    public int getDuration() {
+        return duration;
+    }
 
-	public void load(Properties props) throws ConfigurationException {
-		String valueString;
-		int value;
+    public int getDeparture() {
+        return departure;
+    }
 
-		valueString = props.getProperty("interval");
-		if (valueString == null) {
-			throw new ConfigurationException("monitor interval");
-		}
-		value = Integer.parseInt(valueString);
-		if (value <= 0) {
-			throw new ConfigurationException("monitor interval > 0");
-		}
-		interval = value;
+    public void load(Properties props) throws ConfigurationException {
+        int newInterval = readPositiveInt(props, "interval", "monitor interval");
+        int newDuration = readMultipleOfInterval(props, "duration", "duration", newInterval);
+        int newDeparture = readMultipleOfInterval(props, "departure", "departure offset", newInterval);
 
-		valueString = props.getProperty("duration");
-		if (valueString == null) {
-			throw new ConfigurationException("duration");
-		}
-		value = Integer.parseInt(valueString);
-		if (value <= 0) {
-			throw new ConfigurationException("duration > 0");
-		}
-		if ((value % interval) != 0) {
-			throw new ConfigurationException("duration % interval");
-		}
-		duration = value;
+        this.interval = newInterval;
+        this.duration = newDuration;
+        this.departure = newDeparture;
+    }
 
-		valueString = props.getProperty("departure");
-		if (valueString == null) {
-			throw new ConfigurationException("departure offset");
-		}
-		value = Integer.parseInt(valueString);
-		if (value <= 0) {
-			throw new ConfigurationException("departure > 0");
-		}
-		if ((value % interval) != 0) {
-			throw new ConfigurationException("departure % interval");
-		}
-		departure = value;
-	}
+    private int readPositiveInt(Properties props, String key, String label) throws ConfigurationException {
+        String valueString = props.getProperty(key);
+        if (valueString == null) {
+            throw new ConfigurationException(label);
+        }
+
+        int value;
+        try {
+            value = Integer.parseInt(valueString);
+        } catch (NumberFormatException e) {
+            throw new ConfigurationException(label + " must be an integer", e);
+        }
+
+        if (value <= 0) {
+            throw new ConfigurationException(label + " > 0");
+        }
+
+        return value;
+    }
+
+    private int readMultipleOfInterval(Properties props, String key, String label, int interval)
+            throws ConfigurationException {
+        int value = readPositiveInt(props, key, label);
+        if (value % interval != 0) {
+            throw new ConfigurationException(key + " % interval");
+        }
+        return value;
+    }
 }

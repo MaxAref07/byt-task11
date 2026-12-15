@@ -1,44 +1,29 @@
 package ex5;
 
+import java.io.PrintWriter;
+import java.io.Writer;
+
 public class CsvWriter {
-	public CsvWriter() {
-	}
+    private final PrintWriter out;
+    private final CsvFormatter formatter;
 
-	public void write(String[][] lines) {
-		for (int i = 0; i < lines.length; i++)
-			writeLine(lines[i]);
-	}
+    public CsvWriter() {
+        this(new PrintWriter(System.out, true));
+    }
 
-	private void writeLine(String[] fields) {
-		if (fields.length == 0)
-			System.out.println();
-		else {
-			writeField(fields[0]);
+    public CsvWriter(Writer out) {
+        this(new PrintWriter(out));
+    }
 
-			for (int i = 1; i < fields.length; i++) {
-				System.out.print(",");
-				writeField(fields[i]);
-			}
-			System.out.println();
-		}
-	}
+    public CsvWriter(PrintWriter out) {
+        this.out = out;
+        this.formatter = new CsvFormatter();
+    }
 
-	private void writeField(String field) {
-		if (field.indexOf(',') != -1 || field.indexOf('\"') != -1)
-			writeQuoted(field);
-		else
-			System.out.print(field);
-	}
-
-	private void writeQuoted(String field) {
-		System.out.print('\"');
-		for (int i = 0; i < field.length(); i++) {
-			char c = field.charAt(i);
-			if (c == '\"')
-				System.out.print("\"\"");
-			else
-				System.out.print(c);
-		}
-		System.out.print('\"');
-	}
+    public void write(String[][] lines) {
+        for (String[] line : lines) {
+            out.println(formatter.formatLine(line));
+        }
+        out.flush();
+    }
 }
